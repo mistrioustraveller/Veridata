@@ -1,10 +1,13 @@
 from flask import Flask, jsonify, request, render_template_string
+from catalog_store import search_catalog
 app = Flask(__name__)
 DATA = [{"id":1,"name":"Construction permits","category":"Construction","records":25000},{"id":2,"name":"Government procurement","category":"Government","records":10000},{"id":3,"name":"Real estate market","category":"Real estate","records":20000},{"id":4,"name":"Industrial suppliers","category":"Industry","records":10000}]
 @app.get("/api/catalog")
 def catalog():
-    q=request.args.get("q","").casefold()
-    return jsonify({"sample":True,"datasets":[d for d in DATA if q in (d["name"]+" "+d["category"]).casefold()]})
+    q=request.args.get("q","").strip()
+    category=request.args.get("category","").strip()
+    if len(q)>200 or len(category)>100: return jsonify({"error":"Filter too long"}),400
+    return jsonify({"sample":True,"datasets":search_catalog(q,category,DATA)})
 @app.get("/health")
 def health():
     return {"status":"ok"}
